@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ATMOS — Weather Atelier</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,200;9..144,300;9..144,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-variant="dark">
+  <canvas id="fx"></canvas>
+
+  <div class="stage">
+    <header class="topbar">
+      <div class="brand">
+        <div class="name">ATMOS</div>
+        <div class="sub">Weather Atelier</div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <form class="search" id="searchForm" autocomplete="off">
+            <input id="cityInput" type="text" placeholder="Search any city…" aria-label="Search a city"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+            <button type="submit">Go</button>
+          </form>
+          <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+        </div>
+
+        <button class="ghost" id="locateBtn">Locate</button>
+
+        <div class="segmented" id="modeCtrl" role="group" aria-label="Theme mode">
+          <button data-mode="light"><span class="ico">☀</span>Light</button>
+          <button data-mode="auto"><span class="ico">◐</span>Auto</button>
+          <button data-mode="dark"><span class="ico">☾</span>Dark</button>
+        </div>
+
+        <div class="segmented" id="unitCtrl" role="group" aria-label="Units">
+          <button data-unit="c">°C</button>
+          <button data-unit="f">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="hero loading" id="hero">
+      <div class="readout">
+        <div class="eyebrow" id="eyebrow">Current conditions</div>
+        <div class="place">
+          <h1 id="placeName">— — —</h1>
+        </div>
+        <div class="meta">
+          <span id="localTime">—</span>
+          <span class="dot"></span>
+          <span id="coords">—</span>
+        </div>
+
+        <div class="condition" id="condition">Reading the atmosphere…</div>
+
+        <div class="temp-row">
+          <div class="temp" id="temp">--</div>
+          <div class="temp-unit" id="tempUnit">°C</div>
+        </div>
+
+        <div class="feels">
+          Feels like <b id="feelsLike">—</b>
+          <button class="star" id="favBtn" title="Save this place" aria-label="Save this place">☆</button>
+        </div>
+      </div>
+
+      <div class="celestial" id="celestial">
+        <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0"></stop>
+              <stop offset="50%" stop-color="var(--accent)" stop-opacity="1"></stop>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <line class="horizon" x1="18" y1="220" x2="382" y2="220" />
+          <path id="arcPath" class="arc-path" d="M 30 220 A 175 175 0 0 1 370 220" />
+          <path id="arcProgress" class="arc-progress" d="M 30 220 A 175 175 0 0 1 370 220" />
+          <circle id="orbHalo" class="orb-halo" cx="30" cy="220" r="26" />
+          <circle id="orb" class="orb" cx="30" cy="220" r="9" />
+          <text class="arc-label" x="30" y="246" text-anchor="middle" id="sunriseLbl">rise</text>
+          <text class="arc-label" x="200" y="28" text-anchor="middle" id="arcMidLabel">noon</text>
+          <text class="arc-label" x="370" y="246" text-anchor="middle" id="sunsetLbl">set</text>
+        </svg>
+      </div>
+    </main>
+
+    <section class="favorites" id="favorites" aria-label="Saved places"></section>
+
+    <section class="ledger">
+      <div class="cell"><div class="k">Humidity</div><div class="v" id="humidity">—</div></div>
+      <div class="cell"><div class="k">Wind</div><div class="v" id="wind">—</div></div>
+      <div class="cell"><div class="k">UV Index</div><div class="v" id="uv">—</div></div>
+      <div class="cell"><div class="k">Air Quality</div><div class="v" id="aqiMini">—</div></div>
+    </section>
+
+    <section class="details" id="details"></section>
+
+    <div class="section-title">Next 24 hours</div>
+    <section class="hourly">
+      <canvas id="hourlyChart" class="hourly-chart" aria-label="24 hour temperature chart" role="img"></canvas>
+      <div class="hourly-strip" id="hourlyStrip"></div>
+    </section>
+
+    <div class="section-title">Air quality</div>
+    <section class="aqi">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 120" class="gauge" aria-hidden="true">
+          <circle class="gauge-track" cx="60" cy="60" r="52" />
+          <circle class="gauge-fill" id="aqiRing" cx="60" cy="60" r="52" />
+        </svg>
+        <div class="gauge-mid">
+          <div class="gauge-num" id="aqiNum">—</div>
+          <div class="gauge-cap">European AQI</div>
+        </div>
+      </div>
+      <div class="aqi-right">
+        <div class="aqi-head">
+          <span class="aqi-dot" id="aqiDot"></span>
+          <span class="aqi-cat" id="aqiCat">—</span>
+          <span class="aqi-us" id="aqiUs"></span>
+        </div>
+        <div class="pollutants" id="pollutants"></div>
+      </div>
+    </section>
+
+    <div class="section-title">Seven-day outlook</div>
+    <section class="forecast" id="forecast"></section>
+
+    <footer class="footer">
+      <span class="mark">Atmos</span>
+      <span>Data · Open-Meteo &amp; OpenStreetMap</span>
+      <span id="updatedAt">Theme follows weather &amp; local sun</span>
+    </footer>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
